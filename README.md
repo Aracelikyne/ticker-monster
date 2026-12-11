@@ -11,8 +11,11 @@ Open `index.html` in a browser.
 3. Under **Source**, choose **Deploy from a branch**, then pick `main` and `/ (root)`.
 4. After about a minute the game is live at `https://<your-username>.github.io/<repo-name>/`.
 
+## Updating
+When you change `game.js` or `style.css`, bump the `?v=` number on their links in `index.html` (e.g. `?v=3` → `?v=4`) so players' browsers fetch the new files instead of an old cached copy.
+
 ## Tweaking
 The settings at the top of `game.js` control row count, penalty, ticker list and team names.
 
 ## Leaderboard
-Scores are shared by everyone who plays, stored in a Supabase table called `scores`. Players can add scores and read the top 10, but can't edit or delete them. To remove a score or clear the board, use the Table Editor in the Supabase dashboard.
+Phones and tablets play 35 rows and desktops play 100, each with its own leaderboard tab. Scores are shared by everyone who plays, stored in a Supabase table called `scores`. Players can add scores and read the top 10, but can't edit or delete them. To remove a score or clear the board, use the Table Editor in the Supabase dashboard.

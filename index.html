@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ticker Monster</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <main class="app">
@@ -103,6 +103,10 @@
         <span class="title-bar-controls" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
       </div>
       <div class="window-body">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-board="desktop">🖥 Desktop (100 rows)</button>
+          <button class="tab" role="tab" data-board="mobile">📱 Mobile (35 rows)</button>
+        </div>
         <div class="sunken lb-wrap">
           <table class="lb">
             <thead><tr><th>#</th><th>Name</th><th>Accuracy</th><th>Time</th></tr></thead>
@@ -130,6 +134,6 @@
       <span class="germ-eye"></span><span class="germ-eye"></span>
     </div>
   </div>
-  <script src="game.js"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>

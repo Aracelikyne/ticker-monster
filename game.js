@@ -1,5 +1,8 @@
 // ===== CONFIG (tweak these to change the game) =====
-const ROW_COUNT = 100;         // rows on the sheet
+// Phones and tablets (touch-only screens) play a shorter sheet and have their own leaderboard
+const IS_MOBILE = matchMedia("(pointer: coarse)").matches;
+const PLATFORM = IS_MOBILE ? "mobile" : "desktop";
+const ROW_COUNT = IS_MOBILE ? 35 : 100; // rows on the sheet
 const DELETE_SHARE = 0.6;      // share of rows that need ticking (Deviant rows)
 const PENALTY_SECONDS = 2;     // added instantly for every wrong tick/untick
 const LEADERBOARD_SIZE = 10;
@@ -232,7 +235,7 @@ function finishGame() {
   $("res-mistakes").textContent = state.mistakes;
 
   $("res-rank").textContent = "Saving…";
-  saveScore({ name: state.name, time_ms: timeMs, accuracy, mistakes: state.mistakes });
+  saveScore({ name: state.name, time_ms: timeMs, accuracy, mistakes: state.mistakes, platform: PLATFORM });
   // pause on the sheet so the player can see what was left wrong
   setTimeout(() => show("result"), wrongLeft ? 1800 : 700);
 }
@@ -262,21 +265,33 @@ async function saveScore(score) {
 
     // rank = 1 + how many scores beat this one
     const better = `or=(accuracy.gt.${saved.accuracy},and(accuracy.eq.${saved.accuracy},time_ms.lt.${saved.time_ms}))`;
-    const countRes = await api(`?select=id&${better}`, { method: "HEAD", headers: { Prefer: "count=exact" } });
+    const countRes = await api(`?select=id&platform=eq.${PLATFORM}&${better}`, { method: "HEAD", headers: { Prefer: "count=exact" } });
     const total = countRes.headers.get("content-range")?.split("/")[1];
-    $("res-rank").textContent = total ? `#${Number(total) + 1}` : "—";
+    $("res-rank").textContent = total ? `#${Number(total) + 1} on ${PLATFORM}` : "—";
 
+    selectBoard(PLATFORM);
     renderLeaderboard(saved.id);
   } catch {
     $("res-rank").textContent = "Not saved (offline?)";
   }
 }
 
+let board = PLATFORM; // which leaderboard tab is showing
+
+function selectBoard(platform) {
+  board = platform;
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.board === board));
+}
+
 async function renderLeaderboard(highlightId) {
+  const showing = board;
   let scores;
   try {
-    const res = await api(`?select=id,name,accuracy,time_ms&order=${RANK_ORDER}&limit=${LEADERBOARD_SIZE}`);
+    const res = await api(
+      `?select=id,name,accuracy,time_ms&platform=eq.${showing}&order=${RANK_ORDER}&limit=${LEADERBOARD_SIZE}`,
+    );
     scores = await res.json();
+    if (showing !== board) return; // player switched tabs while this was loading
   } catch {
     return showLeaderboardMessage("Couldn't reach the leaderboard. Try Refresh.");
   }
@@ -317,6 +332,14 @@ $("btn-again").addEventListener("click", () => {
   $("player-name").focus();
 });
 $("btn-refresh").addEventListener("click", () => renderLeaderboard());
+document.querySelectorAll(".tab").forEach((tab) =>
+  tab.addEventListener("click", () => {
+    selectBoard(tab.dataset.board);
+    showLeaderboardMessage("Loading…");
+    renderLeaderboard();
+  }),
+);
+selectBoard(PLATFORM);
 
 showLeaderboardMessage("Loading…");
 renderLeaderboard();

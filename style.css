@@ -128,7 +128,7 @@ body {
   margin: 0 0 12px;
   padding: 10px 12px 6px;
 }
-.group legend { padding: 0 4px; }
+.group legend { padding: 0 3px; margin-left: -2px; background: var(--face); } /* grey behind the text breaks the frame line, like Win98 */
 .rules { padding-left: 18px; margin: 0; }
 .rules li { margin-bottom: 6px; }
 .tag-bad { color: var(--bad); font-weight: 700; }
@@ -199,6 +199,15 @@ body {
 .sheet th:first-child, .sheet td:first-child { width: 32px; }
 .col-names th:not(:first-child) { background: var(--white); box-shadow: none; border-color: var(--grid); font-weight: 700; }
 .sheet td.cb-cell { text-align: center; width: 80px; }
+
+/* phones: squeeze the sheet so the Deviant column is visible without side-scrolling */
+@media (max-width: 560px) {
+  .sheet { min-width: 0; font-size: 11px; }
+  .sheet th, .sheet td { padding: 4px 3px; }
+  .sheet th:first-child, .sheet td:first-child { width: 24px; }
+  .sheet td.cb-cell { width: 44px; }
+  .col-names th { white-space: normal; }
+}
 
 /* keyboard cursor row: classic navy selection */
 .sheet tr.cursor td:not(:first-child) { background: var(--navy); color: var(--white); }
@@ -276,6 +285,20 @@ h2 { font-size: 14px; margin: 0 0 10px; }
 .results dd { margin: 0; font-weight: 700; }
 
 /* leaderboard */
+/* Win98 tabs above the leaderboard */
+.tabs { display: flex; gap: 0; padding-left: 2px; position: relative; z-index: 1; }
+.tab {
+  font: inherit;
+  color: var(--ink);
+  background: var(--face);
+  border: none;
+  padding: 3px 10px 2px;
+  margin-top: 3px;
+  cursor: pointer;
+  box-shadow: inset 1px 1px var(--white), inset -1px 0 var(--black), inset -2px 0 var(--dark), inset 2px 2px var(--light);
+}
+.tab[aria-selected="true"] { margin-top: 0; padding-bottom: 5px; margin-bottom: -2px; font-weight: 700; }
+.tab:focus-visible { outline: 1px dotted var(--ink); outline-offset: -4px; }
 .lb-wrap { padding: 2px; }
 .lb { width: 100%; border-collapse: collapse; }
 .lb th {
