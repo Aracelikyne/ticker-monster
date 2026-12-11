@@ -405,3 +405,16 @@ h2 { font-size: 14px; margin: 0 0 10px; }
 @media (prefers-reduced-motion: reduce) {
   .germ { display: none; }
 }
+
+/* touch screens (phones/tablets): bigger tap targets. Matches IS_MOBILE in game.js */
+@media (pointer: coarse) {
+  .pix-check { width: 26px; height: 26px; }
+  .pix-check:checked { background-size: 14px 14px; }
+  .sheet td { padding-top: 9px; padding-bottom: 9px; }
+  .sheet td.cb-cell { width: 52px; cursor: pointer; }
+  .btn { min-height: 40px; min-width: 96px; font-size: 14px; }
+  .btn:active { padding: 2px 11px 0 13px; }
+  .tab { padding: 9px 12px 8px; font-size: 13px; }
+  .tab[aria-selected="true"] { padding-bottom: 11px; }
+  .input { font-size: 16px; padding: 8px; } /* 16px+ stops iPhones zooming in on the name box */
+}

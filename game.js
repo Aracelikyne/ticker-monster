@@ -108,6 +108,12 @@ function renderSheet() {
     });
     cb.tabIndex = -1; // arrow keys + Enter drive the sheet instead of Tab
     cbCell.appendChild(cb);
+    // tapping anywhere in the Delete? cell ticks the box (bigger target on phones)
+    cbCell.addEventListener("click", (e) => {
+      if (e.target === cb || cb.disabled) return;
+      cb.checked = !cb.checked;
+      cb.dispatchEvent(new Event("change"));
+    });
 
     const cells = [row.stock, row.star, row.deviant].map((text) => {
       const td = document.createElement("td");
