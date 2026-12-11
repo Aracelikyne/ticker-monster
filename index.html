@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticker Monster</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen window">
+      <div class="title-bar">
+        <span class="title-bar-text"><span class="tb-icon germ-icon"></span>Ticker Monster Setup</span>
+        <span class="title-bar-controls" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+      </div>
+      <div class="window-body">
+        <h1 class="game-title">TICKER MONSTER</h1>
+        <fieldset class="group">
+          <legend>How to play</legend>
+          <ul class="rules">
+            <li>Tick <b>Delete?</b> for every row whose Deviant is <span class="tag-bad">Deviant########</span>.</li>
+            <li>Leave rows starting with <span class="tag-good">ZZ</span> unticked.</li>
+            <li>Use <b>↑ ↓</b> to move between rows and <b>Enter</b> to tick or untick. Clicking works too.</li>
+            <li>Every wrong tick turns red and adds <b>+2s</b> on the spot. Fixing it clears the red, but not the time.</li>
+            <li>The last row is always a <span class="tag-bad">Deviant</span> row. Ticking it stops the clock, and any row still wrong counts against your accuracy.</li>
+          </ul>
+        </fieldset>
+        <div class="field-row">
+          <label for="player-name">Enter name:</label>
+          <input id="player-name" class="input" maxlength="12" autocomplete="off" placeholder="PLAYER1">
+        </div>
+        <p id="name-error" class="error" hidden>⚠ Enter a name first!</p>
+        <div class="button-row">
+          <button id="btn-start" class="btn"><u>S</u>tart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="screen-game" class="screen window" hidden>
+      <div class="title-bar">
+        <span class="title-bar-text"><span class="tb-icon sheet-icon"></span>TICKER_MONSTER.XLS</span>
+        <span class="title-bar-controls" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+      </div>
+      <div class="menu-bar" aria-hidden="true">
+        <span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>I</u>nsert</span><span>F<u>o</u>rmat</span><span><u>T</u>ools</span><span><u>D</u>ata</span><span><u>H</u>elp</span>
+      </div>
+      <div class="window-body game-body">
+        <div class="toolbar">
+          <div class="stat"><span class="stat-label">Player</span><span id="hud-name" class="stat-value sunken"></span></div>
+          <div class="stat"><span class="stat-label">Time</span><span id="hud-time" class="stat-value sunken">00:00.0</span></div>
+          <div class="stat"><span class="stat-label">Penalty</span><span id="hud-penalty" class="stat-value sunken">+0s</span></div>
+        </div>
+        <div class="formula-bar">
+          <span class="name-box sunken" id="name-box">A2</span>
+          <span class="fx">=</span>
+          <span id="formula-text" class="formula-field sunken">Tick the Deviant rows for deletion…</span>
+        </div>
+        <div class="sheet-wrap sunken">
+          <table class="sheet">
+            <thead>
+              <tr class="col-letters"><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+              <tr class="col-names"><th>1</th><th>Delete?</th><th>Stock ID</th><th>Stars</th><th>Deviant</th></tr>
+            </thead>
+            <tbody id="sheet-body"></tbody>
+          </table>
+        </div>
+        <div class="status-bar"><span class="sunken">Ready</span><span class="sunken">NUM</span></div>
+      </div>
+      <!-- Windows-style error box for the +2s penalty -->
+      <div id="penalty-pop" class="window penalty-pop" hidden>
+        <div class="title-bar"><span class="title-bar-text">Error</span></div>
+        <div class="window-body pop-body"><span class="err-icon">✖</span><span id="penalty-text">+2s!</span></div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="screen-result" class="screen window" hidden>
+      <div class="title-bar">
+        <span class="title-bar-text"><span class="tb-icon germ-icon"></span>Results</span>
+        <span class="title-bar-controls" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+      </div>
+      <div class="window-body">
+        <h2 id="res-title">SHEET CLEARED!</h2>
+        <dl class="results sunken">
+          <dt>Final time</dt><dd id="res-time"></dd>
+          <dt>Accuracy</dt><dd id="res-accuracy"></dd>
+          <dt>Mistakes</dt><dd id="res-mistakes"></dd>
+        </dl>
+        <div class="button-row">
+          <button id="btn-again" class="btn"><u>P</u>lay again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section class="window leaderboard">
+      <div class="title-bar">
+        <span class="title-bar-text"><span class="tb-icon trophy-icon">🏆</span>High Scores</span>
+        <span class="title-bar-controls" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+      </div>
+      <div class="window-body">
+        <div class="sunken lb-wrap">
+          <table class="lb">
+            <thead><tr><th>#</th><th>Name</th><th>Accuracy</th><th>Time</th></tr></thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+        </div>
+        <div class="button-row">
+          <button id="btn-clear" class="btn">Clear</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- taskbar (decoration) -->
+  <footer class="taskbar" aria-hidden="true">
+    <span class="start-btn"><span class="tb-icon germ-icon"></span>Start</span>
+    <span class="task-btn"><span class="tb-icon sheet-icon"></span>Ticker Monster</span>
+    <span class="tray sunken" id="tray-clock"></span>
+  </footer>
+
+  <!-- wandering amoeba (decoration only) -->
+  <div id="germ" class="germ" aria-hidden="true">
+    <div class="germ-body">
+      <span class="germ-nucleus"></span>
+      <span class="germ-eye"></span><span class="germ-eye"></span>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
