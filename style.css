@@ -174,10 +174,17 @@ body {
 .fx { padding: 0 6px; font-weight: 700; }
 .formula-field { flex: 1; padding: 3px 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-.sheet-wrap { overflow-x: auto; padding: 2px; }
-.sheet { border-collapse: collapse; width: 100%; min-width: 520px; }
+/* 100 rows: the sheet scrolls inside its window, headers stay put */
+.sheet-wrap { overflow: auto; padding: 0 2px 2px; max-height: 62vh; } /* no top padding: rows would peek above the frozen header */
+/* separate borders: collapsed borders let scrolled rows bleed past sticky headers */
+.sheet { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 520px; }
+.sheet thead th { position: sticky; z-index: 2; }
+.col-letters th { top: 0; height: 22px; padding-top: 2px !important; padding-bottom: 2px !important; line-height: 17px; }
+.col-names th { top: 22px; }
 .sheet th, .sheet td {
-  border: 1px solid var(--grid);
+  border: 0;
+  border-right: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
   padding: 4px 8px;
   text-align: left;
   white-space: nowrap;

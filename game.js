@@ -1,5 +1,6 @@
 // ===== CONFIG (tweak these to change the game) =====
-const ROW_COUNT = 12;          // rows on the sheet
+const ROW_COUNT = 100;         // rows on the sheet
+const DELETE_SHARE = 0.6;      // share of rows that need ticking (Deviant rows)
 const PENALTY_SECONDS = 2;     // added instantly for every wrong tick/untick
 const LEADERBOARD_SIZE = 10;
 const STORAGE_KEY = "deviantDeleteLeaderboard";
@@ -48,22 +49,26 @@ const state = {
 
 // ===== ROW GENERATION =====
 function makeRows() {
-  const rows = [];
-  for (let i = 0; i < ROW_COUNT; i++) {
-    // the last row is always a Deviant row: ticking it ends the round
-    const shouldDelete = i === ROW_COUNT - 1 || Math.random() < 0.4;
-    rows.push({
-      stock: pick(STOCKS),
-      star: pick(TEAM) + randDigits(4), // e.g. Araceli5337
-      // Deviant######## rows get deleted; ZZ rows stay
-      deviant: shouldDelete ? "Deviant" + randDigits(8) : "ZZ" + randLetters(6),
-      shouldDelete,
-    });
+  // exactly DELETE_SHARE of the rows are Deviant rows (to tick); the rest are ZZ rows
+  const deleteCount = Math.round(ROW_COUNT * DELETE_SHARE);
+  // the last row is always a Deviant row (ticking it ends the round), so shuffle the rest
+  const pattern = [
+    ...Array(deleteCount - 1).fill(true),
+    ...Array(ROW_COUNT - deleteCount).fill(false),
+  ];
+  for (let i = pattern.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pattern[i], pattern[j]] = [pattern[j], pattern[i]];
   }
-  // guarantee at least 2 of each type so every round is a real choice
-  const delCount = rows.filter((r) => r.shouldDelete).length;
-  if (delCount < 2 || delCount > ROW_COUNT - 2) return makeRows();
-  return rows;
+  pattern.push(true);
+
+  return pattern.map((shouldDelete) => ({
+    stock: pick(STOCKS),
+    star: pick(TEAM) + randDigits(4), // e.g. Araceli5337
+    // Deviant######## rows get deleted; ZZ rows stay
+    deviant: shouldDelete ? "Deviant" + randDigits(8) : "ZZ" + randLetters(6),
+    shouldDelete,
+  }));
 }
 
 function renderSheet() {
