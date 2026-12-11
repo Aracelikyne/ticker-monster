@@ -3,7 +3,11 @@ const ROW_COUNT = 100;         // rows on the sheet
 const DELETE_SHARE = 0.6;      // share of rows that need ticking (Deviant rows)
 const PENALTY_SECONDS = 2;     // added instantly for every wrong tick/untick
 const LEADERBOARD_SIZE = 10;
-const STORAGE_KEY = "deviantDeleteLeaderboard";
+
+// Shared online leaderboard (Supabase). The publishable key is meant to be public:
+// the database only lets visitors read scores and add new ones.
+const SCORES_URL = "https://zrpbttvjrjkxdfbutqep.supabase.co/rest/v1/scores";
+const SCORES_KEY = "sb_publishable_ZY1aedPbJKzMbCgsGNm_jg_PCOFJH1j";
 
 const STOCKS = [
   "AAPL", "AMZN", "MSFT", "GOOGL", "META", "NVDA", "TSLA", "NFLX", "ADBE", "INTC",
@@ -227,62 +231,81 @@ function finishGame() {
   $("res-accuracy").textContent = `${accuracy}%`;
   $("res-mistakes").textContent = state.mistakes;
 
-  const entry = { name: state.name, timeMs, accuracy, date: Date.now() };
-  saveScore(entry);
-  renderLeaderboard(entry);
+  $("res-rank").textContent = "Saving…";
+  saveScore({ name: state.name, time_ms: timeMs, accuracy, mistakes: state.mistakes });
   // pause on the sheet so the player can see what was left wrong
   setTimeout(() => show("result"), wrongLeft ? 1800 : 700);
 }
 
-// ===== LEADERBOARD (stored in this browser) =====
+// ===== LEADERBOARD (shared online) =====
 // highest accuracy wins; among equal accuracy, fastest time wins
-const byRank = (a, b) => b.accuracy - a.accuracy || a.timeMs - b.timeMs;
+const RANK_ORDER = "accuracy.desc,time_ms.asc,created_at.asc";
 
-function loadScores() {
+function api(query = "", options = {}) {
+  return fetch(SCORES_URL + query, {
+    ...options,
+    headers: { apikey: SCORES_KEY, "Content-Type": "application/json", ...options.headers },
+  }).then((res) => {
+    if (!res.ok) throw new Error(`Leaderboard error ${res.status}`);
+    return res;
+  });
+}
+
+async function saveScore(score) {
   try {
-    return (JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).sort(byRank);
+    const res = await api("", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(score),
+    });
+    const [saved] = await res.json();
+
+    // rank = 1 + how many scores beat this one
+    const better = `or=(accuracy.gt.${saved.accuracy},and(accuracy.eq.${saved.accuracy},time_ms.lt.${saved.time_ms}))`;
+    const countRes = await api(`?select=id&${better}`, { method: "HEAD", headers: { Prefer: "count=exact" } });
+    const total = countRes.headers.get("content-range")?.split("/")[1];
+    $("res-rank").textContent = total ? `#${Number(total) + 1}` : "—";
+
+    renderLeaderboard(saved.id);
   } catch {
-    return [];
+    $("res-rank").textContent = "Not saved (offline?)";
   }
 }
 
-function saveScore(entry) {
-  const scores = loadScores();
-  scores.push(entry);
-  scores.sort(byRank);
+async function renderLeaderboard(highlightId) {
+  let scores;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(scores.slice(0, LEADERBOARD_SIZE)));
+    const res = await api(`?select=id,name,accuracy,time_ms&order=${RANK_ORDER}&limit=${LEADERBOARD_SIZE}`);
+    scores = await res.json();
   } catch {
-    /* storage blocked (private mode) – the round still shows on the result screen */
+    return showLeaderboardMessage("Couldn't reach the leaderboard. Try Refresh.");
   }
-}
+  if (!scores.length) return showLeaderboardMessage("NO SCORES YET");
 
-function renderLeaderboard(highlight) {
   const body = $("lb-body");
   body.innerHTML = "";
-  const scores = loadScores();
-
-  if (!scores.length) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 4;
-    td.className = "empty";
-    td.textContent = "NO SCORES YET";
-    tr.appendChild(td);
-    body.appendChild(tr);
-    return;
-  }
-
   scores.forEach((s, i) => {
     const tr = document.createElement("tr");
-    if (highlight && s.date === highlight.date) tr.className = "me";
-    [i + 1, s.name, `${s.accuracy}%`, formatTime(s.timeMs)].forEach((val) => {
+    if (s.id === highlightId) tr.className = "me";
+    [i + 1, s.name, `${s.accuracy}%`, formatTime(s.time_ms)].forEach((val) => {
       const td = document.createElement("td");
       td.textContent = val; // textContent keeps player names from injecting HTML
       tr.appendChild(td);
     });
     body.appendChild(tr);
   });
+}
+
+function showLeaderboardMessage(text) {
+  const body = $("lb-body");
+  body.innerHTML = "";
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = 4;
+  td.className = "empty";
+  td.textContent = text;
+  tr.appendChild(td);
+  body.appendChild(tr);
 }
 
 // ===== WIRE UP =====
@@ -293,14 +316,12 @@ $("btn-again").addEventListener("click", () => {
   show("start");
   $("player-name").focus();
 });
-$("btn-clear").addEventListener("click", () => {
-  if (confirm("Clear the leaderboard?")) {
-    localStorage.removeItem(STORAGE_KEY);
-    renderLeaderboard();
-  }
-});
+$("btn-refresh").addEventListener("click", () => renderLeaderboard());
 
+showLeaderboardMessage("Loading…");
 renderLeaderboard();
+// keep the board fresh while people are on the start screen
+setInterval(() => !$("screen-start").hidden && renderLeaderboard(), 30000);
 
 // ===== TASKBAR CLOCK (decoration) =====
 function updateClock() {

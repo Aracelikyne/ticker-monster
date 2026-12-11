@@ -13,3 +13,6 @@ Open `index.html` in a browser.
 
 ## Tweaking
 The settings at the top of `game.js` control row count, penalty, ticker list and team names.
+
+## Leaderboard
+Scores are shared by everyone who plays, stored in a Supabase table called `scores`. Players can add scores and read the top 10, but can't edit or delete them. To remove a score or clear the board, use the Table Editor in the Supabase dashboard.
